@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "author": "Equipe ONE",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot",
+      "top": -126.1,
+      "left": -182.6,
+      "attrs": { "value": "307" }
+    },
+    { "type": "wokwi-mpu6050", "id": "mpu", "top": -140, "left": 190, "attrs": {} },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn",
+      "top": 121.4,
+      "left": -182.4,
+      "attrs": { "color": "red", "label": "Vibration" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+    [ "pot:VCC", "esp:3V3", "red", [] ],
+    [ "pot:GND", "esp:GND.2", "black", [] ],
+    [ "pot:SIG", "esp:D34", "green", [] ],
+    [ "mpu:VCC", "esp:3V3", "red", [] ],
+    [ "mpu:GND", "esp:GND.1", "black", [] ],
+    [ "mpu:SDA", "esp:D21", "blue", [] ],
+    [ "mpu:SCL", "esp:D22", "yellow", [] ],
+    [ "esp:D26", "esp:D27", "orange", [] ],
+    [ "btn:1.l", "esp:D14", "purple", [] ],
+    [ "btn:2.l", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}
