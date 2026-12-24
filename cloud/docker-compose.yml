@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # 1. Le facteur : reçoit les messages de l'ESP32
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: fog-mosquitto
+    ports:
+      - "1883:1883"
+    restart: unless-stopped
+
+  # 2. La base de données (Ta tâche 5.1)
+  influxdb:
+    image: influxdb:2.7
+    container_name: fog-influxdb
+    ports:
+      - "8086:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=password123
+      - DOCKER_INFLUXDB_INIT_ORG=umbb
+      - DOCKER_INFLUXDB_INIT_BUCKET=water_leak
+    restart: unless-stopped
+
+  # 3. Le pont : relie les messages à la base de données (Ta tâche 5.2)
+  node-red:
+    image: nodered/node-red:latest
+    container_name: fog-node-red
+    ports:
+      - "1880:1880"
+    depends_on:
+      - mosquitto
+      - influxdb
+    restart: unless-stopped
+
+  # 4. Le tableau de bord (Ta tâche 5.2)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: fog-grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - influxdb
+    restart: unless-stopped
