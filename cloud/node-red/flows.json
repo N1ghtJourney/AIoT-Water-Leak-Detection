@@ -1,0 +1,145 @@
+[
+    {
+        "id": "f6f2187d.f17ca8",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "broker_1",
+        "type": "mqtt-broker",
+        "name": "Mosquitto",
+        "broker": "mosquitto",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "88e3e5315b4d0663",
+        "type": "mqtt-broker",
+        "name": "Mosquitto",
+        "broker": "mosquitto",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "d5949535807cae4c",
+        "type": "influxdb",
+        "hostname": "influxdb",
+        "port": "8086",
+        "protocol": "http",
+        "database": "",
+        "name": "InfluxDB",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "2.0",
+        "url": "http://influxdb:8086",
+        "timeout": "",
+        "rejectUnauthorized": false
+    },
+    {
+        "id": "mqtt_in_1",
+        "type": "mqtt in",
+        "z": "f6f2187d.f17ca8",
+        "name": "ESP32 Alertes",
+        "topic": "waterpipe/node01/alerte",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "88e3e5315b4d0663",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 270,
+        "y": 300,
+        "wires": [
+            [
+                "json_1"
+            ]
+        ]
+    },
+    {
+        "id": "json_1",
+        "type": "json",
+        "z": "f6f2187d.f17ca8",
+        "name": "Convertir JSON",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 500,
+        "y": 300,
+        "wires": [
+            [
+                "func_format"
+            ]
+        ]
+    },
+    {
+        "id": "func_format",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "Formatage BDD",
+        "func": "// On récupère les données du JSON de l'ESP32 (Jalon 2)\nlet p = msg.payload.p;       // Pression\nlet vib = msg.payload.vib;   // Vibration\nlet f = msg.payload.f;       // Débit\nlet y = msg.payload.y;       // 1 = Fuite, 0 = Normal\n\n// On force le type Nombre (float) pour éviter l'erreur \"string\" dans InfluxDB\nmsg.payload = {\n    pressure: Number(p),\n    vibration: Number(vib),\n    flow: Number(f),\n    leak_status: Number(y)\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 300,
+        "wires": [
+            [
+                "influx_out_1"
+            ]
+        ]
+    },
+    {
+        "id": "influx_out_1",
+        "type": "influxdb out",
+        "z": "f6f2187d.f17ca8",
+        "influxdb": "d5949535807cae4c",
+        "name": "Sauvegarde BDD",
+        "measurement": "pipeline_metrics",
+        "precision": "ms",
+        "retentionPolicy": "",
+        "database": "",
+        "retentionPolicyV18Flux": "",
+        "org": "umbb",
+        "bucket": "water_leak",
+        "x": 950,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "8c547201149e1cc5",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-influxdb": "0.7.0"
+        }
+    }
+]
