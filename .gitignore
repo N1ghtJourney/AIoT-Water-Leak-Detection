@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 node_modules/
 cloud/node-red/flows_cred.json
+token.txt
