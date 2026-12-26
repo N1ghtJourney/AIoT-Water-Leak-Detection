@@ -1,0 +1,15 @@
+# acl - who may read / write which topic (task 4.3)
+
+# The ESP32 node (if it is ever pointed to this local broker)
+user esp32
+topic write m2i2a/equipe23/edge/#
+topic read m2i2a/equipe23/edge/commande/#
+
+# The Fog service reads what the node sends
+user fog
+topic read m2i2a/equipe23/edge/#
+topic write m2i2a/equipe23/fog/#
+
+# The dashboard (Node-RED / Grafana) only reads
+user dash
+topic read m2i2a/equipe23/#
