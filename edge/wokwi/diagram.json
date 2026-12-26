@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "author": "Equipe ONE",
+  "author": "Equipe 23 - Jalon 3",
   "editor": "wokwi",
   "parts": [
     { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
@@ -9,7 +9,14 @@
       "id": "pot",
       "top": -126.1,
       "left": -182.6,
-      "attrs": { "value": "307" }
+      "attrs": { "value": "430" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot2",
+      "top": -126.1,
+      "left": -80,
+      "attrs": { "value": "400" }
     },
     { "type": "wokwi-mpu6050", "id": "mpu", "top": -140, "left": 190, "attrs": {} },
     {
@@ -26,6 +33,9 @@
     [ "pot:VCC", "esp:3V3", "red", [] ],
     [ "pot:GND", "esp:GND.2", "black", [] ],
     [ "pot:SIG", "esp:D34", "green", [] ],
+    [ "pot2:VCC", "esp:3V3", "red", [] ],
+    [ "pot2:GND", "esp:GND.2", "black", [] ],
+    [ "pot2:SIG", "esp:D35", "blue", [] ],
     [ "mpu:VCC", "esp:3V3", "red", [] ],
     [ "mpu:GND", "esp:GND.1", "black", [] ],
     [ "mpu:SDA", "esp:D21", "blue", [] ],
