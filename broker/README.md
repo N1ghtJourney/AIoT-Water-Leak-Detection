@@ -37,8 +37,3 @@ docker compose up -d
 docker logs mosquitto
 ```
  
-## Limits
- 
-`broker.emqx.io` has no authentication, so only the team number in the topic keeps our messages apart from other teams.
-Users and ACL apply to this local broker only.
- 
