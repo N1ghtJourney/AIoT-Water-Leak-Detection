@@ -12,3 +12,5 @@ cloud/node-red/.npm/
 token.txt
 cloud/node-red/package.json
 cloud/node-red/settings.js
+cloud/node-red/package.json
+cloud/node-red/settings.js
