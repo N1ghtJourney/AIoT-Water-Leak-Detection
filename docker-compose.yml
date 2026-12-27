@@ -1,0 +1,72 @@
+# Whole project on one Docker network.
+# First time:  copy .env.example to .env, create broker/passwd (see README), then
+#   docker compose up -d --build
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./broker/passwd:/mosquitto/config/passwd
+      - ./broker/acl:/mosquitto/config/acl
+      - mqtt-data:/mosquitto/data
+    restart: unless-stopped
+
+  fog:
+    build: ./fog
+    depends_on:
+      - mosquitto
+    ports:
+      - "8000:8000"
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_USER: fog
+      MQTT_PASS: fogpass
+      MODEL_PATH: /models/rf_float.joblib
+    volumes:
+      - ./ia/models:/models:ro
+    restart: unless-stopped
+
+  influxdb:
+    image: influxdb:2.7
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN}
+      DOCKER_INFLUXDB_INIT_ORG: umbb
+      DOCKER_INFLUXDB_INIT_BUCKET: water_leak
+    volumes:
+      - influx-data:/var/lib/influxdb2
+    restart: unless-stopped
+
+  node-red:
+    build: ./cloud/node-red
+    ports:
+      - "1880:1880"
+    volumes:
+      - ./cloud/node-red:/data
+    depends_on:
+      - mosquitto
+      - influxdb
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - influxdb
+    restart: unless-stopped
+
+volumes:
+  mqtt-data:
+  influx-data:
+  grafana-data:

@@ -6,3 +6,9 @@ node_modules/
 cloud/node-red/flows_cred.json
 token.txt
 token.txt
+.env
+cloud/node-red/.config*
+cloud/node-red/.npm/
+token.txt
+cloud/node-red/package.json
+cloud/node-red/settings.js
