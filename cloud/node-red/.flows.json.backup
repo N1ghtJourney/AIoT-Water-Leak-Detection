@@ -1,0 +1,225 @@
+[
+    {
+        "id": "f6f2187d.f17ca8",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "88e3e5315b4d0663",
+        "type": "mqtt-broker",
+        "name": "Mosquitto",
+        "broker": "mosquitto",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "d5949535807cae4c",
+        "type": "influxdb",
+        "hostname": "influxdb",
+        "port": "8086",
+        "protocol": "http",
+        "database": "",
+        "name": "InfluxDB",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "2.0",
+        "url": "http://influxdb:8086",
+        "timeout": "",
+        "rejectUnauthorized": false
+    },
+    {
+        "id": "8c547201149e1cc5",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-influxdb": "0.7.0"
+        }
+    },
+    {
+        "id": "mqtt_in_2",
+        "type": "mqtt in",
+        "z": "f6f2187d.f17ca8",
+        "name": "Edge telemetry",
+        "topic": "m2i2a/equipe23/edge/telemetry",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "88e3e5315b4d0663",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 250,
+        "y": 200,
+        "wires": [
+            [
+                "json_1"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_in_1",
+        "type": "mqtt in",
+        "z": "f6f2187d.f17ca8",
+        "name": "ESP32 Alertes",
+        "topic": "m2i2a/equipe23/edge/alert",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "88e3e5315b4d0663",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 250,
+        "y": 300,
+        "wires": [
+            [
+                "json_1"
+            ]
+        ]
+    },
+    {
+        "id": "json_1",
+        "type": "json",
+        "z": "f6f2187d.f17ca8",
+        "name": "Convertir JSON",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 480,
+        "y": 250,
+        "wires": [
+            [
+                "func_format"
+            ]
+        ]
+    },
+    {
+        "id": "func_format",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "Formatage BDD",
+        "func": "// Alerts are retained: skip the copy that the broker replays when Node-RED starts\nif (msg.retain === true) {\n    return null;\n}\n\nconst d = msg.payload;\nconst fields = {\n    pressure: Number(d.p),\n    vibration: Number(d.vib),\n    flow: Number(d.f),\n    leak_status: Number(d.y)\n};\n\n// Number() gives NaN when a field is missing, and InfluxDB refuses NaN\nif (Object.values(fields).some(v => !Number.isFinite(v))) {\n    node.warn(\"Message ignored, missing or invalid field: \" + JSON.stringify(d));\n    return null;\n}\n\n// tag = last part of the topic, \"telemetry\" or \"alert\"\nmsg.payload = [fields, { source: msg.topic.split(\"/\").pop() }];\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 700,
+        "y": 250,
+        "wires": [
+            [
+                "influx_out_1"
+            ]
+        ]
+    },
+    {
+        "id": "influx_out_1",
+        "type": "influxdb out",
+        "z": "f6f2187d.f17ca8",
+        "influxdb": "d5949535807cae4c",
+        "name": "Sauvegarde BDD",
+        "measurement": "pipeline_metrics",
+        "precision": "ms",
+        "retentionPolicy": "",
+        "database": "",
+        "retentionPolicyV18Flux": "",
+        "org": "umbb",
+        "bucket": "water_leak",
+        "x": 940,
+        "y": 250,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_3",
+        "type": "mqtt in",
+        "z": "f6f2187d.f17ca8",
+        "name": "Fog resultats",
+        "topic": "m2i2a/equipe23/fog/resultats",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "88e3e5315b4d0663",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 250,
+        "y": 420,
+        "wires": [
+            [
+                "json_2"
+            ]
+        ]
+    },
+    {
+        "id": "json_2",
+        "type": "json",
+        "z": "f6f2187d.f17ca8",
+        "name": "Convertir JSON",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 480,
+        "y": 420,
+        "wires": [
+            [
+                "func_fog"
+            ]
+        ]
+    },
+    {
+        "id": "func_fog",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "Formatage Fog",
+        "func": "const d = msg.payload;\nconst fields = {\n    y_fog: Number(d.y_fog),\n    y_edge: Number(d.y_edge),\n    agree: Number(d.agree === true)\n};\n\nif (!Number.isFinite(fields.y_fog) || !Number.isFinite(fields.y_edge)) {\n    node.warn(\"Fog result ignored: \" + JSON.stringify(d));\n    return null;\n}\n\nmsg.payload = [fields, { decision: String(d.decision || \"unknown\") }];\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 700,
+        "y": 420,
+        "wires": [
+            [
+                "influx_out_2"
+            ]
+        ]
+    },
+    {
+        "id": "influx_out_2",
+        "type": "influxdb out",
+        "z": "f6f2187d.f17ca8",
+        "influxdb": "d5949535807cae4c",
+        "name": "Sauvegarde BDD",
+        "measurement": "fog_decisions",
+        "precision": "ms",
+        "retentionPolicy": "",
+        "database": "",
+        "retentionPolicyV18Flux": "",
+        "org": "umbb",
+        "bucket": "water_leak",
+        "x": 940,
+        "y": 420,
+        "wires": []
+    }
+]

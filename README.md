@@ -10,7 +10,7 @@ ESP32 (Wokwi) -> broker.emqx.io -> bridge -> local Mosquitto -> Fog service -> N
 | folder | content |
 | --- | --- |
 | edge | firmware for Wokwi, dataset and training scripts, MQTT tools |
-| ai | trained models and results |
+| ia | trained models and results |
 | broker | Mosquitto config, users and access rules |
 | fog | FastAPI service: Fog decision and REST routes |
 | cloud | Node-RED flow |
@@ -48,15 +48,15 @@ docker compose ps
 
 The MQTT users are test accounts for the simulation. A real deployment would use strong passwords and TLS.
 
-## First start of Node-RED and Grafana
+## First start of Node-RED
 
-Passwords and tokens are not in the repository, so they are typed once:
+Grafana is set up by itself (data source and dashboard are in `cloud/grafana`). Node-RED passwords are not in the
+repository, so they are typed once at http://localhost:1880:
 
-- Node-RED, MQTT broker node (Security tab): user `dash`, password `dashpass`.
-- Node-RED, InfluxDB node: the token is the value of `INFLUX_TOKEN` from your `.env`.
-- Grafana, data source InfluxDB: URL `http://influxdb:8086`, organization `umbb`, bucket `water_leak`, same token.
+- Double-click the Mosquitto broker node, Security tab: user `dash`, password `dashpass`.
+- Double-click the InfluxDB node: the token is the value of `INFLUX_TOKEN` from your `.env`.
 
-Then click Deploy in Node-RED.
+Then click Deploy. The dashboard is at http://localhost:3000 (first login `admin` / `admin`).
 
 ## Test without Wokwi
 
