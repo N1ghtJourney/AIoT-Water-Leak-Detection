@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fog node</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a101c; --head:#0d1626; --card:#111a2c; --line:#1f2b40; --cell:#0e1626;
+  --text:#e8eef8; --muted:#93a4bf; --mono-muted:#7f93b3;
+  --teal:#67dbe5; --green:#4fe3a1; --red:#ff7b8b; --amber:#f2b24a;
+  --green-bg:rgba(79,227,161,.12); --green-line:rgba(79,227,161,.38);
+  --red-bg:rgba(255,123,139,.12); --red-line:rgba(255,123,139,.38);
+  --amber-bg:rgba(242,178,74,.12); --amber-line:rgba(242,178,74,.30);
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.4;min-height:100vh}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mono{font-family:var(--mono)}
+
+/* header */
+header{background:var(--head);border-bottom:1px solid var(--line);border-top:3px solid #1a2233;padding:38px 52px 34px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.brand{display:flex;gap:26px;align-items:flex-start}
+.logo{width:64px;height:64px;border-radius:14px;background:#10303a;border:1px solid #1d4a57;display:grid;place-items:center;color:var(--teal)}
+.logo svg{width:32px;height:32px}
+h1{margin:0;font-size:36px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.title-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.model-file{margin-top:12px;display:flex;align-items:center;gap:10px;color:var(--muted);font-family:var(--mono);font-size:16px}
+.model-file svg{width:16px;height:16px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:8px;border:1px solid;font-size:15px;font-weight:500;white-space:nowrap}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.b-green{color:var(--green);background:var(--green-bg);border-color:var(--green-line)}
+.b-red{color:var(--red);background:var(--red-bg);border-color:var(--red-line)}
+.b-amber{color:var(--amber);background:var(--amber-bg);border-color:var(--amber-line)}
+.b-grey{color:var(--muted);background:rgba(147,164,191,.10);border-color:rgba(147,164,191,.30)}
+.b-amber svg{width:16px;height:16px}
+.topics{border:1px solid var(--line);border-radius:12px;background:#0f1829;padding:12px 22px;display:grid;gap:10px;font-family:var(--mono);font-size:17px}
+.topics div{display:flex;align-items:center;gap:14px}
+.topics svg{color:var(--teal);width:17px;height:17px}
+
+/* layout */
+main{padding:30px 52px 20px;display:grid;gap:26px}
+.row1{display:grid;grid-template-columns:1fr 1.54fr 1.43fr;gap:26px}
+.row2{display:grid;grid-template-columns:2.08fr 1fr;gap:26px;align-items:start}
+.col{display:grid;gap:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card h2{margin:0;font-size:18px;font-weight:600;display:flex;align-items:center;gap:12px}
+.card h2 svg{color:var(--teal)}
+.pad{padding:24px 24px 26px}
+.card.head-line h2{padding:20px 26px;border-bottom:1px solid var(--line)}
+
+/* edge node */
+.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.kv .k{color:var(--muted)}
+.hr{border:0;border-top:1px solid var(--line);margin:18px 0 16px}
+.time{font-family:var(--mono);font-size:17px;margin-left:12px}
+.kv.time-row{margin-top:0;justify-content:flex-start;gap:0}
+
+/* measure */
+.stats{margin-top:20px;border:1px solid var(--line);border-radius:10px;background:var(--cell);display:grid;grid-template-columns:repeat(3,1fr)}
+.stat{padding:14px 18px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat .l{color:var(--muted);font-size:15px}
+.stat .l b{font-family:var(--mono);font-weight:400;color:var(--muted)}
+.stat .v{font-family:var(--mono);font-size:31px;font-weight:600;margin-top:4px;letter-spacing:-.01em}
+
+/* versus */
+.vs{margin-top:20px;border:1px solid var(--line);border-radius:10px;background:var(--cell);display:grid;grid-template-columns:1fr 1fr}
+.vs>div{padding:14px 18px}
+.vs>div+div{border-left:1px solid var(--line)}
+.vs .l{color:var(--muted);font-size:15px}
+.vs .v{margin-top:6px;display:flex;align-items:center;gap:9px;font-weight:500}
+.d{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+.ok{color:var(--green)} .bad{color:var(--red)} .na{color:var(--muted)}
+.cmp{margin-top:16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cmp .k{color:var(--muted)}
+.cmp b{font-family:var(--mono);font-weight:600;color:var(--text);margin-left:8px}
+.cmp .pct{font-family:var(--mono);font-weight:600;color:var(--teal)}
+.bar{height:8px;border-radius:99px;background:#18233a;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fd9b0,#67dbe5);border-radius:99px;transition:width .5s}
+
+/* tables */
+.scroll{max-height:545px;overflow:auto}
+.scroll::-webkit-scrollbar{width:14px}
+.scroll::-webkit-scrollbar-track{background:#101a2c}
+.scroll::-webkit-scrollbar-thumb{background:#7d8798;border-radius:8px;border:3px solid #101a2c}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--card);text-align:left;font-weight:500;color:var(--muted);padding:16px 0 16px 26px;border-bottom:1px solid var(--line);font-size:15px;white-space:nowrap}
+td{padding:0 0 0 26px;height:54px;border-bottom:1px solid #18233a;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.t{font-family:var(--mono);color:var(--mono-muted);font-size:16px}
+td.n{font-family:var(--mono);font-size:16px;font-weight:500}
+td.dec{font-family:var(--mono);font-size:16px;font-weight:500}
+td.dec .d{margin-right:10px}
+td.ag{text-align:left;padding-left:34px;font-size:20px;font-weight:700}
+.empty{padding:26px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:4px 12px;border-radius:7px;border:1px solid;font-family:var(--mono);font-size:15px;font-weight:500}
+.pill .d{width:6px;height:6px}
+.p-green{color:var(--green);background:var(--green-bg);border-color:var(--green-line)}
+.p-red{color:var(--red);background:var(--red-bg);border-color:var(--red-line)}
+.pill.lg{padding:6px 14px;font-family:var(--sans);font-size:16px}
+
+/* test box */
+.tb{padding:22px 24px 26px}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fields label{display:block;color:var(--muted);font-family:var(--mono);font-size:16px;margin-bottom:8px}
+.fields input{width:100%;background:var(--cell);border:1px solid var(--line);border-radius:10px;color:var(--text);font-family:var(--mono);font-size:17px;padding:14px 16px;outline:none}
+.fields input:focus{border-color:var(--teal)}
+button.go{margin-top:20px;width:100%;height:56px;border:0;border-radius:10px;background:var(--teal);color:#0a1a22;font-family:var(--sans);font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+button.go:hover{filter:brightness(1.07)}
+button.go:disabled{opacity:.6;cursor:wait}
+.res{margin-top:20px;border:1px solid var(--line);border-radius:10px;background:var(--cell);min-height:66px;padding:0 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted)}
+.res .l{display:flex;align-items:center;gap:10px;font-weight:500}
+.res .src{font-family:var(--mono);font-size:14px;color:var(--muted);font-weight:400}
+.res .r b{font-family:var(--mono);color:var(--text);font-weight:500;margin-left:8px}
+
+/* footer */
+footer{margin:6px 52px 0;padding:22px 0 30px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:var(--muted);gap:12px;flex-wrap:wrap}
+footer a{color:var(--teal);text-decoration:none;font-family:var(--mono);display:flex;align-items:center;gap:10px}
+footer span{display:flex;align-items:center;gap:10px}
+footer svg{width:16px;height:16px}
+
+@media (max-width:1250px){
+  .row1,.row2{grid-template-columns:1fr}
+  header,main{padding-left:24px;padding-right:24px}
+  footer{margin-left:24px;margin-right:24px}
+}
+@media (max-width:640px){
+  h1{font-size:26px} .brand{gap:16px}
+  td,th{padding-left:14px} td.ag{padding-left:14px}
+  .scroll{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+    <div>
+      <div class="title-row">
+        <h1>Fog node</h1>
+        <span class="badge b-grey" id="modeBadge"><span class="dot"></span><span id="modeText">…</span></span>
+        <span class="badge b-grey" id="liveBadge"><span id="liveText">Connecting</span></span>
+      </div>
+      <div class="model-file"><svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span id="modelFile">—</span></div>
+    </div>
+  </div>
+  <div class="topics">
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg><span id="topicIn">—</span></div>
+    <div><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span id="topicOut">—</span></div>
+  </div>
+</header>
+
+<main>
+  <div class="row1">
+    <section class="card pad">
+      <h2><svg class="i" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></svg>Edge node</h2>
+      <div class="kv"><span class="k">Status</span><span class="badge b-grey" id="edgeStatus"><span class="dot"></span><span>unknown</span></span></div>
+      <hr class="hr">
+      <div class="kv time-row"><span class="k">Time of the last telemetry message</span><span class="time" id="lastTime">—</span></div>
+    </section>
+
+    <section class="card pad">
+      <h2><svg class="i" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Last measure</h2>
+      <div class="stats">
+        <div class="stat"><div class="l">Pressure <b>p</b></div><div class="v" id="mP">—</div></div>
+        <div class="stat"><div class="l">vibration <b>vib</b></div><div class="v" id="mV">—</div></div>
+        <div class="stat"><div class="l">flow <b>f</b></div><div class="v" id="mF">—</div></div>
+      </div>
+      <div class="kv"><span class="k">Edge state</span><span class="badge b-grey" id="edgeState"><span class="dot"></span><span>—</span></span></div>
+    </section>
+
+    <section class="card pad">
+      <h2><svg class="i" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>Fog versus Edge</h2>
+      <div class="vs">
+        <div><div class="l">Last Fog decision</div><div class="v na" id="vFog"><span class="d"></span><span>—</span></div></div>
+        <div><div class="l">Last Edge decision</div><div class="v na" id="vEdge"><span class="d"></span><span>—</span></div></div>
+      </div>
+      <div class="cmp"><span><span class="k">Number of messages compared</span><b id="cCount">0</b></span><span><span class="k">Agreement</span> <span class="pct" id="cPct">—</span></span></div>
+      <div class="bar"><i id="cBar"></i></div>
+    </section>
+  </div>
+
+  <div class="row2">
+    <section class="card head-line">
+      <h2><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>Last 10 decisions</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Time</th><th>p</th><th>vib</th><th>f</th><th>Fog decision</th><th>Edge decision</th><th>Agreement</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="rowsEmpty">No decision yet. Waiting for telemetry from the Edge.</div>
+      </div>
+    </section>
+
+    <div class="col">
+      <section class="card head-line">
+        <h2><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Recent alerts</h2>
+        <div class="scroll" style="max-height:260px">
+          <table>
+            <thead><tr><th>Time</th><th>type</th></tr></thead>
+            <tbody id="alerts"></tbody>
+          </table>
+          <div class="empty" id="alertsEmpty">No alert yet.</div>
+        </div>
+      </section>
+
+      <section class="card head-line">
+        <h2><svg class="i" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>Test box</h2>
+        <div class="tb">
+          <div class="fields">
+            <div><label for="tp">p</label><input id="tp" value="4.10" inputmode="decimal"></div>
+            <div><label for="tv">vib</label><input id="tv" value="0.05" inputmode="decimal"></div>
+            <div><label for="tf">f</label><input id="tf" value="12.50" inputmode="decimal"></div>
+          </div>
+          <button class="go" id="go">Predict <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+          <div class="res"><span class="l" id="resL">—</span><span class="r">REST call time<b id="resT">—</b></span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <a href="/docs" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>/docs</a>
+  <span><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>Refreshes every 2 seconds</span>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const PREVIEW = new URLSearchParams(location.search).has("preview");
+
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = text; return e; }
+function hhmmss(sec){ return new Date(sec*1000).toLocaleTimeString("en-GB"); }
+function num(x, d=2){ const v = Number(x); return Number.isFinite(v) ? v.toFixed(d) : "—"; }
+function setBadge(node, cls, text, dot=true){
+  node.className = "badge " + cls;
+  node.innerHTML = "";
+  if(dot) node.appendChild(el("span","dot"));
+  node.appendChild(el("span", "", text));
+}
+function decisionCell(y){
+  const td = el("td","dec");
+  if(y === 1 || y === 0){
+    td.className = "dec " + (y ? "bad" : "ok");
+    td.appendChild(el("span","d")); td.appendChild(document.createTextNode(y ? "Leak" : "No leak"));
+  } else { td.className = "dec na"; td.textContent = "n/a"; }
+  return td;
+}
+
+/* sample data, only with ?preview in the address: lets you check the layout without the broker */
+function sample(){
+  const now = Math.floor(Date.now()/1000), rows = [], T = [[4.28,.24,18.6,0,0],[4.26,.25,18.5,0,0],[4.24,.27,18.3,0,0],[3.92,.76,16.1,1,0],[3.56,.92,14.4,1,1],[3.59,.87,14.5,1,1],[4.21,.30,18.1,0,0],[4.23,.28,18.2,0,0],[4.25,.26,18.4,0,0],[4.27,.24,18.5,0,0]];
+  T.forEach((r,i)=>rows.push({epoch:now-2*(T.length-1-i),p:r[0],vib:r[1],f:r[2],y_fog:r[3],y_edge:r[4],agree:r[3]===r[4],decision:"model"}));
+  return { health:{ok:true,decision:"model",model_file:"/models/rf_float.joblib",model_note:"",topic_base:"m2i2a/equipe23/edge",result_topic:"m2i2a/equipe23/fog/resultats"},
+    status:{state:"online"}, telemetry:[{state:"NORMAL",received:now}],
+    results:{count:1248,compared:1248,agreement:.984,last:rows},
+    alerts:[{event:"LEAK_ALERT",received:now-200},{event:"LEAK_CLEARED",received:now-120},{event:"LEAK_ALERT",received:now-30}] };
+}
+
+async function getJSON(url){ const r = await fetch(url,{cache:"no-store"}); if(!r.ok) throw new Error(url+" "+r.status); return r.json(); }
+
+function render(d){
+  const h = d.health;
+  setBadge($("modeBadge"), h.decision==="model" ? "b-green" : "b-amber", h.decision==="model" ? "Model" : "Rule");
+  $("modeBadge").title = h.model_note || "";
+  $("modelFile").textContent = (h.model_file||"—").split("/").pop() + (h.model_note ? "  (" + h.model_note + ")" : "");
+  $("topicIn").textContent  = h.topic_base || "—";
+  $("topicOut").textContent = h.result_topic || "—";
+
+  const s = d.status || {};
+  const st = String(s.state || s.status || s.value || "").toLowerCase();
+  setBadge($("edgeStatus"), st==="online" ? "b-green" : st==="offline" ? "b-red" : "b-grey", st || "unknown");
+
+  const res = d.results, last = res.last || [], lastR = last[last.length-1];
+  const tel = d.telemetry || [], lastT = tel[tel.length-1];
+  $("lastTime").textContent = lastR ? hhmmss(lastR.epoch) : "—";
+  $("mP").textContent = lastR ? num(lastR.p) : "—";
+  $("mV").textContent = lastR ? num(lastR.vib) : "—";
+  $("mF").textContent = lastR ? num(lastR.f) : "—";
+
+  let es = lastT && lastT.state ? String(lastT.state).toUpperCase() : (lastR && lastR.y_edge !== undefined ? (lastR.y_edge ? "ALERT" : "NORMAL") : "—");
+  setBadge($("edgeState"), es==="NORMAL" ? "b-green" : es==="ALERT" ? "b-red" : "b-grey", es);
+
+  const vf = $("vFog"), ve = $("vEdge");
+  [[vf, lastR && lastR.y_fog],[ve, lastR && lastR.y_edge]].forEach(([n,y])=>{
+    n.className = "v " + (y===1 ? "bad" : y===0 ? "ok" : "na");
+    n.innerHTML = ""; n.appendChild(el("span","d")); n.appendChild(el("span","", y===1 ? "Leak" : y===0 ? "No leak" : "—"));
+  });
+  $("cCount").textContent = Number(res.compared||0).toLocaleString("en-US");
+  const pct = res.agreement == null ? null : res.agreement*100;
+  $("cPct").textContent = pct == null ? "—" : pct.toFixed(1) + "%";
+  $("cBar").style.width = (pct||0) + "%";
+
+  const tb = $("rows"); tb.innerHTML = "";
+  last.slice(-10).reverse().forEach(r=>{
+    const tr = el("tr");
+    tr.appendChild(el("td","t",hhmmss(r.epoch)));
+    tr.appendChild(el("td","n",num(r.p)));
+    tr.appendChild(el("td","n",num(r.vib)));
+    tr.appendChild(el("td","n",num(r.f)));
+    tr.appendChild(decisionCell(r.y_fog));
+    tr.appendChild(decisionCell(r.y_edge));
+    const ag = el("td","ag"); 
+    if(r.agree === true){ ag.textContent="✓"; ag.classList.add("ok"); }
+    else if(r.agree === false){ ag.textContent="✗"; ag.classList.add("bad"); }
+    else { ag.textContent="–"; ag.classList.add("na"); }
+    tr.appendChild(ag); tb.appendChild(tr);
+  });
+  $("rowsEmpty").style.display = last.length ? "none" : "block";
+
+  const ab = $("alerts"); ab.innerHTML = "";
+  const al = (d.alerts||[]).slice(-12).reverse();
+  al.forEach(a=>{
+    const t = Number(a.received || a.epoch);
+    const type = String(a.event || (a.y===1 ? "LEAK_ALERT" : "LEAK_CLEARED")).toUpperCase();
+    const tr = el("tr");
+    tr.appendChild(el("td","t", t > 1e9 ? hhmmss(t) : "—"));
+    const td = el("td"); const p = el("span","pill " + (type.includes("CLEARED") ? "p-green" : "p-red"));
+    p.appendChild(el("span","d")); p.appendChild(document.createTextNode(type));
+    td.appendChild(p); tr.appendChild(td); ab.appendChild(tr);
+  });
+  $("alertsEmpty").style.display = al.length ? "none" : "block";
+}
+
+async function refresh(){
+  try{
+    let d;
+    if(PREVIEW) d = sample();
+    else {
+      const [health,status,telemetry,results,alerts] = await Promise.all(["/health","/status","/telemetry","/results","/alerts"].map(getJSON));
+      d = {health,status,telemetry,results,alerts};
+    }
+    render(d);
+    if(PREVIEW) setBadge($("liveBadge"),"b-amber","Preview data",false);
+    else setBadge($("liveBadge"),"b-grey","Live",false);
+  }catch(e){
+    setBadge($("liveBadge"),"b-red","Fog unreachable",false);
+  }
+}
+
+$("go").addEventListener("click", async ()=>{
+  const btn = $("go"), body = {p:parseFloat($("tp").value), vib:parseFloat($("tv").value), f:parseFloat($("tf").value)};
+  if(![body.p,body.vib,body.f].every(Number.isFinite)){ $("resL").textContent = "Enter three numbers"; $("resT").textContent = "—"; return; }
+  btn.disabled = true;
+  try{
+    const t0 = performance.now();
+    const r = await fetch("/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const j = await r.json(); const ms = performance.now()-t0;
+    if(!r.ok) throw new Error(r.status);
+    const L = $("resL"); L.innerHTML = "";
+    const y = j.y === 1;
+    const pill = el("span","pill lg " + (y ? "p-red" : "p-green")); pill.appendChild(el("span","d")); pill.appendChild(document.createTextNode(y ? "Leak" : "No leak"));
+    L.appendChild(pill); L.appendChild(el("span","src", j.source));
+    $("resT").textContent = ms.toFixed(1) + " ms";
+  }catch(e){ $("resL").textContent = "Request failed"; $("resT").textContent = "—"; }
+  btn.disabled = false;
+});
+
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

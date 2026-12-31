@@ -46,7 +46,7 @@
         "influxdbVersion": "2.0",
         "url": "http://influxdb:8086",
         "timeout": "",
-        "rejectUnauthorized": false
+        "rejectUnauthorized": true
     },
     {
         "id": "8c547201149e1cc5",
@@ -128,7 +128,8 @@
         "y": 250,
         "wires": [
             [
-                "influx_out_1"
+                "influx_out_1",
+                "d4199c886c710caa"
             ]
         ]
     },
@@ -201,7 +202,8 @@
         "y": 420,
         "wires": [
             [
-                "influx_out_2"
+                "influx_out_2",
+                "d4199c886c710caa"
             ]
         ]
     },
@@ -220,6 +222,23 @@
         "bucket": "water_leak",
         "x": 940,
         "y": 420,
+        "wires": []
+    },
+    {
+        "id": "d4199c886c710caa",
+        "type": "debug",
+        "z": "f6f2187d.f17ca8",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 940,
+        "y": 360,
         "wires": []
     }
 ]

@@ -23,6 +23,7 @@ from collections import deque
 import paho.mqtt.client as mqtt
 import requests
 from fastapi import Body, FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 MQTT_HOST = os.getenv("MQTT_HOST", "localhost")
@@ -119,6 +120,8 @@ def publish_result(res: dict):
 
 
 def handle(kind: str, data: dict) -> dict:
+    if kind in ("alert", "telemetry"):
+        data["received"] = int(time.time())     # when the Fog got it (shown on the web page)
     if kind == "alert":
         alerts.append(data)
     elif kind == "telemetry":
@@ -160,6 +163,12 @@ class Sample(BaseModel):
     p: float
     vib: float
     f: float
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    """The status page (static/index.html)."""
+    return FileResponse(os.path.join(os.path.dirname(__file__), "static", "index.html"))
 
 
 @app.get("/health")
